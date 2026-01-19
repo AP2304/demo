@@ -334,3 +334,67 @@ View organization users	GET /organizations/{id}/users	—	[ users ]	organization
 🔹 Invite New User
 Action	API	Request	Response	Tables
 Admin invites agent	POST /organizations/{id}/users	{ email }	{ message }	organization_users
+
+
+
+This README.md is structured to provide a clear, professional overview of your CRM and Campaign Management system. It includes the user flow, wireframe mockups, and a comprehensive API mapping table.Markdown# Real Estate CRM & Campaign Management System
+
+A multi-tenant platform designed for real estate organizations to manage contacts, create AI-powered email templates, and execute targeted marketing campaigns.
+
+---
+
+## 🔁 High-Level User Flow
+
+1.  **Auth:** Login / Signup
+2.  **Org Hub:** Create, Join, or Select an Organization.
+3.  **Context Selection:** Enter a specific Organization Workspace.
+4.  **Workspace:** Manage Contacts, Audiences, Templates, Campaigns, and Logs.
+    * *Note: Settings are restricted to Admin users only.*
+
+---
+
+## 🟧 1. Authentication Screens
+
+### Login
+```text
++--------------------------+
+|         LOGIN            |
++--------------------------+
+| Email:    [__________]   |
+| Password: [__________]   |
+|                          |
+| [ Login ]                |
+|                          |
+| New user? Sign Up        |
++--------------------------+
+Backend: POST /auth/login | POST /users🟦 2. Organization HubPost-login screen to manage organizational context.Plaintext+------------------------------------------------+
+| 👤 Welcome, Atharv                             |
++------------------------------------------------+
+
+[ + Create Organization ]
+
+-----------------------------------------------
+| 🌐 Browse Organizations                     |
+| ------------------------------------------- |
+| Sunshine Realty        [ Join ]              |
+| King Developers        [ Join ]              |
+-----------------------------------------------
+
+-----------------------------------------------
+| 🏢 My Organizations                         |
+| ------------------------------------------- |
+| Sunshine Realty     (Admin)   [ Enter ]      |
+| Atharv Realty       (Admin)   [ Enter ]      |
+| King Developers     (Agent)   [ Enter ]      |
+-----------------------------------------------
+Backend: POST /organizations, POST /organizations/{id}/join, GET /me/organizations🟨 3. Organization WorkspaceActive context workspace using JWT containing user_id + org_id + role.Plaintext+------------------------------------------------+
+| Org: Sunshine Realty   Role: Admin             |
++------------------------------------------------+
+
+| Contacts | Audiences | Templates | Campaigns | Logs | Settings |
+-----------------------------------------------------
+|                                                   |
+|          Selected module content here             |
+|                                                   |
+-----------------------------------------------------
+🟩 4. Contacts ModuleList View & EntryList API: GET /contactsCreate API: POST /contacts🟪 5. Audiences ModuleFilter contacts into specific segments (e.g., "2BHK Pune Buyers").Backend: POST /audiences, GET /audiences🟦 6. Email Templates (AI-Powered)Includes a manual HTML editor and an 🤖 AI Template Generator.AI Generator Inputs:Property TypeLocationOffer DetailsTone (Friendly, Professional, etc.)Backend: POST /templates, POST /templates/ai-generate🟥 7. Campaigns ModuleSchedule and send templates to specific audiences.Backend: POST /campaigns, POST /campaigns/{id}/send (Triggers background job)🟫 8. Message Logs & HistoryTrack delivery status (Sent, Failed, Time) for every campaign email.Backend: GET /campaigns/{id}/messages🟥 9. Admin SettingsEmail Integrations: Configure SendGrid/Mailgun API keys.User Management: Admin invites agents to the organization.✅ API ↔ Frontend Mapping TableModuleFrontend ActionBackend APIRequest BodyDB TablesAuthLoginPOST /auth/login{email, password}users, org_usersAuthSign UpPOST /users{name, email, password}usersOrg HubCreate OrgPOST /organizations{name}organizationsOrg HubJoin OrgPOST /organizations/{id}/join—org_usersContactsAdd ContactPOST /contacts{name, email, interest...}contactsAudienceCreate AudiencePOST /audiences{name, filters}audiencesTemplatesAI GeneratePOST /templates/ai-generate{type, loc, offer, tone}—CampaignsSendPOST /campaigns/{id}/send—background_jobsSettingsIntegrationPOST /integrations{provider, api_key}integration_settingsSettingsInvite UserPOST /organizations/{id}/users{email}org_users
